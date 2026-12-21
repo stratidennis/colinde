@@ -3,6 +3,7 @@ name: Colinde
 description: A Romanian carol book for singing outdoors at night.
 colors:
   gold: "#e6c58d"
+  blue: "#369cff"
   black: "#000"
   white: "#fff"
   panel: "#111110"
@@ -128,7 +129,7 @@ On a phone held at arm’s length, the white lines of a verse form the brightest
 
 **Key Characteristics:**
 - White lyrics on true black
-- Gold musical cues aligned with the words
+- Blue chords aligned with the words
 - Book serif titles and condensed singing text
 - A faceted eight-point star in two sizes
 
@@ -138,7 +139,7 @@ Antique gold gives the musical directions a warm edge against black.
 
 ### Primary
 
-**Antique gold** marks verse numbers, section labels, chords, keys, primary actions, focus and the selected song. **Dark ink** keeps action text legible on a filled gold button.
+**Antique gold** marks verse numbers, section labels, keys, primary actions, focus and the selected song. **Blue** marks chords above the lyrics. **Dark ink** keeps action text legible on a filled gold button.
 
 ### Secondary
 

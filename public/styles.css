@@ -38,6 +38,7 @@
 :root {
   color-scheme: dark;
   --gold: #e6c58d;
+  --chord: #369cff;
   --pine: #196047;
   --berry: #ff958d;
   --muted: #b7b6b2;
@@ -244,7 +245,7 @@ dialog::backdrop { background: rgb(0 0 0 / 80%); }
 .chorus .line, .bridge .line { font-style: italic; }
 .word { display: inline-flex; align-items: end; vertical-align: bottom; padding-top: .08em; }
 .beat { display: inline-grid; grid-template-rows: max(.79em, 12px) 1.13em; }
-.beat b { color: var(--gold); font: normal 650 max(.72em, 12px)/1 var(--song); white-space: pre; padding-right: .18em; }
+.beat b { color: var(--chord); font: normal 650 max(.72em, 12px)/1 var(--song); white-space: pre; padding-right: .18em; }
 @media (hover: hover) {
   button:hover { color: var(--gold); }
   #songs button:hover, button:has(svg):hover { background: #26241f; }
