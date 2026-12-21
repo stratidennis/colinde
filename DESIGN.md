@@ -3,7 +3,7 @@ name: Colinde
 description: A Romanian carol book for singing outdoors at night.
 colors:
   gold: "#e6c58d"
-  blue: "#369cff"
+  blue: "#69d1ff"
   black: "#000"
   white: "#fff"
   panel: "#111110"
