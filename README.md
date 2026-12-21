@@ -37,10 +37,21 @@ The optional performance key transposes chords from the written key. “O, ce ve
 
 ## Hosting
 
+Use [the public reader](https://colinde-bujac.vercel.app/) for singers and [the leader page](https://colinde-bujac.vercel.app/leader) for song selection. The [production project](https://vercel.com/proiectie/colinde) belongs to the Proiectie team.
+
 Vercel serves the static reader from `dist/`. The Node function in `api/[action].js` uses private Upstash Redis over HTTPS. The production environment needs `LEADER_PASSWORD` as a secret and the Redis integration’s `KV_REST_API_URL` and `KV_REST_API_TOKEN`. These values stay on the server. Never put them into a browser build or a Git commit.
 
 The leader writes a song ID and publishes a notification in one Redis operation. On each phone a server-sent event stream receives the current selection on connection and when it changes. The stream renews before the hosting timeout. The last sheet stays visible if signal drops. A fresh page load requires a connection. Local and online sessions are separate.
 
-Run `npm test` and `npm run build` before deploying. Deploy from the project root using the Vercel CLI signed in to the intended team. Check the selected user, scope and project before each production deployment. Repo pushes alone require a separate Git integration to trigger a build.
+### Publishing changes from this Mac
+
+GitHub pushes save the source. Deploy separately from the project root after adding songs or changing the app. This Mac has a separate Vercel login for Proiectie. Check that the selected project is `colinde` under `proiectie` before publishing.
+
+```sh
+vercel project inspect colinde --scope proiectie --global-config "$HOME/.config/vercel-colinde"
+npm test && npm run build && vercel deploy --prod --scope proiectie --global-config "$HOME/.config/vercel-colinde"
+```
+
+On a new machine, sign in with `vercel login --global-config "$HOME/.config/vercel-colinde"` and run `vercel link --project colinde --scope proiectie --global-config "$HOME/.config/vercel-colinde"` first.
 
 Self-hosted Alegreya and Roboto Condensed fonts are distributed under their included SIL Open Font Licenses.
