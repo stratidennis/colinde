@@ -45,7 +45,9 @@ The leader writes a song ID and publishes a notification in one Redis operation.
 
 ### Publishing changes from this Mac
 
-GitHub pushes save the source. Deploy separately from the project root after adding songs or changing the app. This Mac has a separate Vercel login for Proiectie. Check that the selected project is `colinde` under `proiectie` before publishing.
+GitHub pushes save the source. Automatic deployments are currently disconnected. Vercel blocked a CLI deployment because the GitHub commit author lacked access to Proiectie. Before deploying changes, make sure the commit author has access to that team. Redeploying a previously successful build refreshes its environment but cannot pick up new songs or code.
+
+Once access is configured, deploy from the project root. This Mac has a separate Vercel login for Proiectie. Check that the selected project is `colinde` under `proiectie` before publishing.
 
 ```sh
 vercel project inspect colinde --scope proiectie --global-config "$HOME/.config/vercel-colinde"
