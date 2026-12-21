@@ -1,19 +1,18 @@
 import { createServer } from 'node:http';
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
-import { readFileSync, renameSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSongs } from './songs.js';
 
-const assets = new Map();
-for (const name of ['index.html', 'app.js', 'lyrics.js', 'fullscreen.js', 'icon.png', 'colindatori.webp', 'styles.css', 'star.svg', 'mark.svg',
-  ...readdirSync(new URL('./public/fonts/', import.meta.url)).filter(f => f.endsWith('.woff2')).map(f => 'fonts/' + f)]) {
-  const mime = { png: 'image/png', webp: 'image/webp', html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
-  assets.set('/' + name, { mime: mime[name.split('.').pop()], body: readFileSync(new URL('./public/' + name, import.meta.url)) });
-}
+import { siteFiles } from './site.js';
 
-// A leader who saves the page to their phone should reopen the leader route.
-const leaderHtml = assets.get('/index.html').body.toString().replace('/app.webmanifest', '/leader.webmanifest');
+const assets = siteFiles();
+const mime = {
+  png: 'image/png', webp: 'image/webp', html: 'text/html', js: 'text/javascript',
+  css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', txt: 'text/plain',
+  webmanifest: 'application/manifest+json',
+};
 
 const digest = value => createHash('sha256').update(value).digest();
 const lifetime = 12 * 60 * 60;
@@ -53,16 +52,6 @@ export function createApp({ password, file }) {
     const token = req.headers.cookie?.match(/(?:^|;\s*)colinde=([a-f0-9]+)(?:;|$)/)?.[1];
     const authorized = session && token === session && Date.now() < expires;
     if (req.method === 'GET') {
-      if (route === '/app.webmanifest' || route === '/leader.webmanifest') {
-        const leader = route === '/leader.webmanifest';
-        const start = leader ? '/leader' : '/';
-        res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
-        return res.end(JSON.stringify({
-          id: start, name: leader ? 'Colinde · Lider' : 'Colinde', start_url: start,
-          display: 'standalone', theme_color: '#000000', background_color: '#000000',
-          icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }],
-        }));
-      }
       if (route === '/api/live') {
         res.writeHead(200, {
           'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform',
@@ -74,11 +63,14 @@ export function createApp({ password, file }) {
         return;
       }
       if (route === '/api/songs') return authorized ? json(200, catalog) : json(401);
-      const asset = assets.get(['/', '/leader', '/leader/'].includes(route) ? '/index.html' : route);
+      const name = route === '/' ? 'index.html' :
+        ['/leader', '/leader/'].includes(route) ? 'leader.html' : route.slice(1);
+      const asset = assets.get(name);
       if (!asset) return json(404);
-      if (asset.mime === 'font/woff2') res.setHeader('Cache-Control', 'public, max-age=604800');
-      res.writeHead(200, { 'Content-Type': asset.mime });
-      return res.end(route === '/leader' || route === '/leader/' ? leaderHtml : asset.body);
+      const type = mime[name.split('.').pop()];
+      if (type === 'font/woff2') res.setHeader('Cache-Control', 'public, max-age=604800');
+      res.writeHead(200, { 'Content-Type': type });
+      return res.end(asset);
     }
     if (req.method !== 'POST') return json(405);
     if (req.headers['content-type'] !== 'application/json' ||

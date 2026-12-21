@@ -5,7 +5,7 @@
 web
 
 ## Stack
-Delegated. Plain HTML, CSS and JavaScript with a small local Node server. Keep hosting-specific synchronization separate for a future Vercel deployment.
+Delegated. Plain HTML, CSS and JavaScript with a small local Node server. A separate Vercel function uses Upstash Redis for the hosted song selection and leader session.
 
 ## Audience and purpose
 One leader chooses the carol for everyone singing together outdoors. Followers open the root URL on their phones. The leader signs in at /leader and selects from a collapsible song list. Use Romanian for all controls.

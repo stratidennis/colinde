@@ -1,0 +1,8 @@
+.env*
+.current*
+.impeccable/
+.DS_Store
+dist/
+test/
+*.md
+public/*.webp.json

@@ -8,7 +8,7 @@ A shared Romanian carol sheet. The web client and single-process server run with
 2. Open http://127.0.0.1:3000/leader and sign in. The numbered list opens automatically. Choose a carol to send it to everyone. Tap the menu to change it.
 3. Open http://127.0.0.1:3000/ in a second window. In the browser's device emulator, try 390 × 844 and rotate the phone. The follower needs no login.
 4. Switch **Acorduri** on to see the key and written chord changes. The preference is saved in that browser. Test with separate browser profiles for fully independent preferences.
-5. **Oprește afișarea** returns all screens to waiting. **Deconectare** signs out the leader and leaves the song visible. A new login replaces the previous session. Sessions last 12 hours or until restart.
+5. **Oprește afișarea** returns all screens to waiting. **Deconectare** signs out the leader and leaves the song visible. A new login replaces the previous session. Sessions last 12 hours. Restarting the local server clears its login.
 
 Use Ctrl+C to stop the server in its terminal. The selected filename is stored in `.current` and restored at startup. The default listener is local to this computer. Set `PORT` to change the port. Run `npm test` for the parser and synchronization tests.
 
@@ -37,8 +37,10 @@ The optional performance key transposes chords from the written key. “O, ce ve
 
 ## Hosting
 
-This build runs on one local HTTP server. The browser receives the current song over a server-sent event stream, then only changes and small connection checks. A reconnect gets the latest selection. While disconnected the last sheet stays visible in the open tab. A fresh page load needs a connection.
+Vercel serves the static reader from `dist/`. The Node function in `api/[action].js` uses private Upstash Redis over HTTPS. The production environment needs `LEADER_PASSWORD` as a secret and the Redis integration’s `KV_REST_API_URL` and `KV_REST_API_TOKEN`. These values stay on the server. Never put them into a browser build or a Git commit.
 
-For a future Vercel deployment, keep the static client and song parser. Move selection and session state to shared persistent storage, use an HTTPS-aware login endpoint and configure a real-time transport that works across function instances. Keep the leader password in server-side environment variables.
+The leader writes a song ID and publishes a notification in one Redis operation. On each phone a server-sent event stream receives the current selection on connection and when it changes. The stream renews before the hosting timeout. The last sheet stays visible if signal drops. A fresh page load requires a connection. Local and online sessions are separate.
 
-Self-hosted Alegreya and Roboto Condensed fonts are distributed under their included SIL Open Font Licenses. All runtime assets are under `public/`.
+Run `npm test` and `npm run build` before deploying. Deploy from the project root using the Vercel CLI signed in to the intended team. Check the selected user, scope and project before each production deployment. Repo pushes alone require a separate Git integration to trigger a build.
+
+Self-hosted Alegreya and Roboto Condensed fonts are distributed under their included SIL Open Font Licenses.

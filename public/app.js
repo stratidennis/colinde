@@ -61,6 +61,7 @@ function connect() {
     connection(true);
   };
   stream.addEventListener('pulse', () => connection(true));
+  stream.addEventListener('renew', connect);
   stream.onerror = () => connection(false);
   watchdog = setTimeout(() => { connection(false); connect(); }, 10000);
 }

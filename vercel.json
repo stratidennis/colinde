@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build.js",
+  "outputDirectory": "dist",
+  "regions": ["fra1"],
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "songs/*.chopro",
+      "maxDuration": 300
+    }
+  },
+  "trailingSlash": false,
+  "rewrites": [{ "source": "/leader", "destination": "/leader.html" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
+}

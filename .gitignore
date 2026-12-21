@@ -1,10 +1,10 @@
 .env
+.env.*
+!.env.example
 .current*
 .DS_Store
 node_modules/
+dist/
+.vercel/
 .impeccable/review/
 .impeccable/config.local.json
-
-.vercel/
-.env.*
-!.env.example
