@@ -51,7 +51,6 @@ export function render(song, chords) {
       section.append(node('span', 'verse-no', String(++verse)));
     }
     if (type === 'chorus' && choruses > 1) label += ' ' + (++chorus);
-    if (repeat > 1) label += ' ×' + repeat;
     if (label && !reprise) section.append(node('h2', 'label', label));
     if (cue) {
       let note = lines.join(' + ').replace(/\bx1\b/g, '').replace(/\bx(\d)/g, '×$1').trim()
@@ -65,8 +64,16 @@ export function render(song, chords) {
         continue;
       }
       section.append(lyricLine(note, chords));
+    } else {
+      for (const line of lines) section.append(lyricLine(line, chords));
+      // Keep repeat signs beside the sung words, below any chord on that syllable.
+      if (repeat > 1) {
+        const first = section.querySelector('.line');
+        const last = section.lastElementChild;
+        if (!lines[0].startsWith('/:')) (first.firstElementChild || first).prepend('/:\u00a0');
+        if (!lines.at(-1).endsWith(':/')) (last.lastElementChild || last).append('\u00a0:/');
+      }
     }
-    else for (const line of lines) section.append(lyricLine(line, chords));
     parts.append(section);
   }
   lyrics.replaceChildren(parts);
