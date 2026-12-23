@@ -187,5 +187,22 @@ document.querySelector('form').onsubmit = async event => {
   }
 };
 
-if (leader) api('songs').then(start).catch(() => login());
+// A dropped connection does not mean the leader's session has expired.
+async function restoreLeader(delay = 2000) {
+  let catalog;
+  try {
+    catalog = await api('songs');
+  } catch (error) {
+    if (error.cause === 401) return login();
+    const status = $('connection');
+    status.hidden = false;
+    status.classList.add('offline');
+    status.textContent = 'Reconectare…';
+    setTimeout(() => restoreLeader(Math.min(delay * 2, 30000)), delay);
+    return;
+  }
+  start(catalog);
+}
+
+if (leader) restoreLeader();
 else start();

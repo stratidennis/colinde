@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { leaderSessionSeconds } from '../session.js';
 import { loadSongs } from '../songs.js';
 import { store } from '../live-store.js';
 
@@ -6,14 +7,13 @@ const songs = loadSongs();
 const catalog = songs.map(({ sections, ...info }) => info);
 const songFor = id => songs.find(song => song.id === id) || null;
 const digest = value => createHash('sha256').update(value).digest();
-const lifetime = 12 * 60 * 60;
 const noCache = { 'Cache-Control': 'private, no-store, no-transform' };
 
 function json(status, data = {}, token) {
   const headers = new Headers(noCache);
   if (token !== undefined) {
     headers.set('Set-Cookie', 'colinde=' + token + '; Path=/api; Max-Age=' +
-      (token ? lifetime : 0) + '; Secure; HttpOnly; SameSite=Strict');
+      (token ? leaderSessionSeconds : 0) + '; Secure; HttpOnly; SameSite=Strict');
   }
   return Response.json(data, { status, headers });
 }
@@ -86,7 +86,7 @@ async function handle(request) {
       return json(401);
     }
     const next = randomBytes(32).toString('hex');
-    await store.login(digest(password + ':' + next).toString('hex'), lifetime, bucket);
+    await store.login(digest(password + ':' + next).toString('hex'), leaderSessionSeconds, bucket);
     return json(200, catalog, next);
   }
   if (!session) return json(401);

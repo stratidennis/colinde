@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { leaderSessionSeconds } from './session.js';
 import { loadSongs } from './songs.js';
 
 import { siteFiles } from './site.js';
@@ -15,7 +16,6 @@ const mime = {
 };
 
 const digest = value => createHash('sha256').update(value).digest();
-const lifetime = 12 * 60 * 60;
 
 export function createApp({ password, file }) {
   if (!password) throw Error('Set LEADER_PASSWORD in .env before starting Colinde.');
@@ -24,7 +24,8 @@ export function createApp({ password, file }) {
   const catalog = songs.map(({ sections, ...info }) => info);
   const clients = new Set();
   const attempts = new Map();
-  let session, expires, current = null;
+  const sessions = new Map();
+  let current = null;
   if (file) {
     try {
       const id = readFileSync(file, 'utf8');
@@ -37,7 +38,9 @@ export function createApp({ password, file }) {
   const event = () => 'data: ' + JSON.stringify(current) + '\n\n';
   const timer = setInterval(() => {
     for (const res of clients) res.write('event: pulse\ndata: 1\n\n');
-    for (const [ip, record] of attempts) if (record.until <= Date.now()) attempts.delete(ip);
+    const now = Date.now();
+    for (const [token, expires] of sessions) if (expires <= now) sessions.delete(token);
+    for (const [ip, record] of attempts) if (record.until <= now) attempts.delete(ip);
   }, 15000).unref();
 
   const server = createServer(async (req, res) => {
@@ -50,7 +53,7 @@ export function createApp({ password, file }) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     const token = req.headers.cookie?.match(/(?:^|;\s*)colinde=([a-f0-9]+)(?:;|$)/)?.[1];
-    const authorized = session && token === session && Date.now() < expires;
+    const authorized = () => sessions.get(token) > Date.now();
     if (req.method === 'GET') {
       if (route === '/api/live') {
         res.writeHead(200, {
@@ -62,7 +65,7 @@ export function createApp({ password, file }) {
         res.on('close', () => clients.delete(res));
         return;
       }
-      if (route === '/api/songs') return authorized ? json(200, catalog) : json(401);
+      if (route === '/api/songs') return authorized() ? json(200, catalog) : json(401);
       const name = route === '/' ? 'index.html' :
         ['/leader', '/leader/'].includes(route) ? 'leader.html' : route.slice(1);
       const asset = assets.get(name);
@@ -75,7 +78,6 @@ export function createApp({ password, file }) {
     if (req.method !== 'POST') return json(405);
     if (req.headers['content-type'] !== 'application/json' ||
         (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) return json(403);
-    if (route !== '/api/login' && !authorized) return json(401);
     let data;
     try {
       let body = '';
@@ -98,13 +100,14 @@ export function createApp({ password, file }) {
         return json(401);
       }
       attempts.delete(ip);
-      session = randomBytes(32).toString('hex');
-      expires = Date.now() + lifetime * 1000;
-      cookie(session, lifetime);
+      const session = randomBytes(32).toString('hex');
+      sessions.set(session, Date.now() + leaderSessionSeconds * 1000);
+      cookie(session, leaderSessionSeconds);
       return json(200, catalog);
     }
+    if (!authorized()) return json(401);
     if (route === '/api/logout') {
-      session = null;
+      sessions.delete(token);
       cookie('', 0);
       return json(200);
     }

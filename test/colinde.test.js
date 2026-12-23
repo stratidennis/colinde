@@ -73,7 +73,7 @@ test('Chords include bass notes, compound changes, suffixes and Romanian text', 
   assert.deepEqual(song.sections, [{ type: 'chorus', repeat: 1, lines: ['[E/G#]Și [C#m7]cânți [A B7]'] }]);
 });
 
-test('protects the picker and song changes, invalidates the previous session and logs out', async t => {
+test('protects song changes and signs out only the requesting device', async t => {
   const { get, post, login } = await serverFor(t);
   const choice = { id: songs[0].id };
   assert.equal((await get('/')).status, 200);
@@ -82,13 +82,31 @@ test('protects the picker and song changes, invalidates the previous session and
   assert.equal((await get('/api/songs')).status, 401);
   assert.equal((await post('select', choice)).status, 401);
   assert.equal((await post('login', { password: 'bad' })).status, 401);
-  const old = await login();
+  const otherDevice = await login();
   const cookie = await login();
-  assert.equal((await post('select', choice, old)).status, 401);
+  assert.equal((await post('select', choice, otherDevice)).status, 200);
   assert.equal((await post('select', choice, cookie, 'https://other.invalid')).status, 403);
   assert.equal((await post('select', { id: 'missing' }, cookie)).status, 400);
   assert.equal((await post('logout', {}, cookie)).status, 200);
   assert.equal((await post('select', choice, cookie)).status, 401);
+  assert.equal((await post('select', { id: null }, otherDevice)).status, 200);
+});
+
+test('leader login lasts 72 hours from sign-in, even across repeated visits', async t => {
+  const { post, login } = await serverFor(t);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const response = await post('login', { password });
+  const cookie = response.headers.get('set-cookie');
+  assert.match(cookie, /Max-Age=259200;/);
+  const choose = () => post('select', { id: songs[0].id }, cookie.split(';')[0]);
+  now += 24 * 60 * 60 * 1000;
+  const secondDevice = await login();
+  now += 48 * 60 * 60 * 1000 - 1;
+  assert.equal((await choose()).status, 200);
+  now += 1;
+  assert.equal((await choose()).status, 401);
+  assert.equal((await post('select', { id: null }, secondDevice)).status, 200);
 });
 
 test('fans out once per change and catches up late joiners', { timeout: 5000 }, async t => {

@@ -15,7 +15,7 @@ async function redis(...command) {
   return data.result;
 }
 
-const sessionKey = 'colinde:session';
+const sessionKey = hash => 'colinde:session:' + hash;
 const choiceKey = 'colinde:song';
 const channel = 'colinde:changes';
 
@@ -30,27 +30,24 @@ export const store = {
   async login(hash, lifetime, bucket) {
     await redis('EVAL', `
       redis.call('DEL', KEYS[2])
-      return redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2])`,
-    2, sessionKey, 'login:' + bucket, hash, lifetime);
+      return redis.call('SET', KEYS[1], '1', 'EX', ARGV[1])`,
+    2, sessionKey(hash), 'login:' + bucket, lifetime);
   },
   async authorized(hash) {
-    return await redis('GET', sessionKey) === hash;
+    return await redis('EXISTS', sessionKey(hash)) === 1;
   },
   logout(hash) {
-    return redis('EVAL', `
-      if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
-      return redis.call('DEL', KEYS[1])`, 1, sessionKey, hash);
+    return redis('DEL', sessionKey(hash));
   },
   select(hash, id) {
-    // A superseded leader cannot update the song, even if a new login
-    // happened while the original request was in flight.
+    // Check this device's session and publish the shared selection atomically.
     return redis('EVAL', `
-      if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
-      if redis.call('GET', KEYS[2]) ~= ARGV[2] then
-        redis.call('SET', KEYS[2], ARGV[2])
-        redis.call('PUBLISH', ARGV[3], 'changed')
+      if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
+      if redis.call('GET', KEYS[2]) ~= ARGV[1] then
+        redis.call('SET', KEYS[2], ARGV[1])
+        redis.call('PUBLISH', ARGV[2], 'changed')
       end
-      return 1`, 2, sessionKey, choiceKey, hash, id, channel);
+      return 1`, 2, sessionKey(hash), choiceKey, id, channel);
   },
   async follow(signal, update) {
     // Subscribe before reading the initial value to avoid missing changes.

@@ -30,20 +30,20 @@ test('hosted API keeps the leader cookie private and broadcasts only changed son
     }));
   }
 
-  let session, publish;
+  const sessions = new Set();
+  let publish;
   t.mock.method(store, 'ready', () => false);
   assert.equal((await call('login', {})).status, 503);
   store.ready.mock.mockImplementation(() => true);
   t.mock.method(store, 'allowLogin', async () => true);
-  t.mock.method(store, 'login', async hash => { session = hash; });
-  t.mock.method(store, 'authorized', async hash => hash === session);
-  t.mock.method(store, 'logout', async hash => {
-    if (session !== hash) return false;
-    session = null;
-    return true;
+  t.mock.method(store, 'login', async (hash, lifetime) => {
+    assert.equal(lifetime, 259200);
+    sessions.add(hash);
   });
+  t.mock.method(store, 'authorized', async hash => sessions.has(hash));
+  t.mock.method(store, 'logout', async hash => sessions.delete(hash));
   t.mock.method(store, 'select', async (hash, id) => {
-    if (session !== hash) return false;
+    if (!sessions.has(hash)) return false;
     publish(id);
     return true;
   });
@@ -65,10 +65,14 @@ test('hosted API keeps the leader cookie private and broadcasts only changed son
   const response = await call('login', credentials);
   assert.equal(response.status, 200);
   const cookie = response.headers.get('set-cookie');
+  assert.match(cookie, /Max-Age=259200;/);
   assert.match(cookie, /Secure; HttpOnly; SameSite=Strict/);
-  assert.ok(!cookie.includes(session));
+  for (const hash of sessions) assert.ok(!cookie.includes(hash));
   const key = cookie.split(';')[0];
   const songs = await response.json();
+  const second = await call('login', credentials);
+  const otherKey = second.headers.get('set-cookie').split(';')[0];
+  assert.notEqual(key, otherKey);
   assert.equal((await call('songs', undefined, key)).status, 200);
   assert.equal((await call('select', { id: songs[0].id })).status, 401);
   for (const index of [0, 0, 1]) {
@@ -81,4 +85,7 @@ test('hosted API keeps the leader cookie private and broadcasts only changed son
   assert.match(await read(), /data: null/);
   assert.equal((await call('logout', {}, key)).status, 200);
   assert.equal((await call('select', { id: null }, key)).status, 401);
+  assert.equal((await call('songs', undefined, otherKey)).status, 200);
+  assert.equal((await call('select', { id: songs[1].id }, otherKey)).status, 200);
+  assert.equal(JSON.parse((await read()).slice(6)).id, songs[1].id);
 });

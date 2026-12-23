@@ -1,13 +1,13 @@
 # Colinde
 
-**One group, one active leader, one shared song.** The leader chooses a carol on a phone. Everyone who has the group's website open sees the same lyrics automatically. Each person can turn chords on or off. The controls are in Romanian.
+**One group, one leader password, one shared song.** The leader chooses a carol on a phone. Everyone who has the group's website open sees the same lyrics automatically. Each person can turn chords on or off. The controls are in Romanian.
 
 | Who | Where to go | What happens |
 | --- | --- | --- |
 | Singers and musicians | `https://YOUR-DOMAIN/` | No app login. The current song appears, or a waiting screen if the leader has cleared it. |
-| Leader | `https://YOUR-DOMAIN/leader` | Sign in with the group's password and choose from the song list. A new login replaces the previous leader session. |
+| Leader | `https://YOUR-DOMAIN/leader` | Sign in with the group's password and choose from the song list. Several devices can stay signed in. All control the same song, and the last selection wins. |
 
-There are no rooms or independent setlists within one installation. **Two groups singing at the same time need separate Vercel projects, Upstash Redis databases, passwords and URLs.** Two domains pointing to one project still show the same song. Even separate projects will interfere if they share Redis, because [the live store](live-store.js) uses the same session key, song key and notification channel.
+There are no rooms or independent setlists within one installation. **Two groups singing at the same time need separate Vercel projects, Upstash Redis databases, passwords and URLs.** Two domains pointing to one project still show the same song. Even separate projects will interfere if they share Redis, because [the live store](live-store.js) uses the same song key and notification channel.
 
 ## Give this to your AI agent
 
@@ -219,7 +219,7 @@ Check the [linked project](https://vercel.com/docs/cli/link) and team before pro
 
 If configuring Redis manually, the matching pair `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also works. Use one complete pair from one database. The `KV_*` values take precedence. A `redis://` connection string, `REDIS_URL` or `KV_URL` alone will not work. Never put secrets in `public/`, `vercel.json`, Git or an agent prompt.
 
-Keep Preview and Development disconnected from production Redis. If you need a working preview, give it its own database and password. Sharing production Redis lets a preview change the live song and invalidate the leader's login.
+Keep Preview and Development disconnected from production Redis. If you need a working preview, give it its own database and password. Sharing production Redis lets a preview change the live song.
 
 ### Activate the configuration
 
@@ -241,7 +241,7 @@ Test your new group **before** sharing the link. For a one-song book, clear the 
 - [ ] Turn **Acorduri** on for one singer only. Inspect the blue chords, white lyrics and repeat markers. Open a third window after selection and check that it receives the current song.
 - [ ] Choose another song. Selecting the same one again should leave the sheet steady. Disconnect a follower briefly, change songs, then reconnect. The previous sheet stays visible during a drop and the current song should appear on return. A fresh load needs internet.
 - [ ] Tap the fullscreen icon. If native fullscreen is unavailable on iPhone, use Safari's **Share → Add to Home Screen**, then launch the saved icon. Save the correct page for each role.
-- [ ] From the leader menu, choose **Oprește afișarea** to return everyone to waiting, then **Deconectare** to sign out. Signing out alone leaves the song visible. A leader session lasts up to 12 hours.
+- [ ] From the leader menu, choose **Oprește afișarea** to return everyone to waiting, then **Deconectare** to sign out. Signing out alone leaves the song visible. A leader session lasts 72 hours from sign-in in the same browser on the same domain. Reopening the page does not restart the timer. Each device has its own timer. Signing out or clearing cookies affects only that browser profile.
 
 For a large group, rehearse with several phones and check Vercel and Upstash usage. Each open reader uses a live event stream. The stream renews automatically and hosting limits still apply.
 
@@ -259,7 +259,7 @@ For a large group, rehearse with several phones and check Vercel and Upstash usa
 | Vercel blocks the commit author | Check the selected team, GitHub login connection, commit email and [team access rules](https://vercel.com/docs/deployments/troubleshoot-project-collaboration). |
 | Singers see a Vercel login | Use the production domain and check [Deployment Protection](https://vercel.com/docs/deployment-protection). Preview and deployment-specific links may be protected. |
 | Page loads but stays on **Reconectare…** | Check all three Production variables, the project's Redis connection and the latest deployment. Inspect function logs for `/api/live`. A healthy stream returns HTTP 200 and can stay pending. HTTP 503 indicates missing configuration or a store error. |
-| Leader login fails | Use the deployed password. After too many attempts, wait a minute. A 401 from `/api/songs` before login is normal. If logged out unexpectedly, check for a newer login or an expired session. |
+| Leader login fails | Use the deployed password. After too many attempts, wait a minute. A 401 from `/api/songs` before login is normal. If logged out unexpectedly, check for an expired session, a password change or cleared cookies. |
 | Changes reach the wrong group | Stop testing and check which Redis database each project uses. Assign separate databases, redeploy and sign in again. |
 | Wrong song, title or order | Check filename case, the `.chopro` extension, `order` and `titles`. Rebuild and reload both pages. |
 | Lyrics or chords are missing | Check for blank lines inside blocks, unmatched brackets and chord placement. **Acorduri** can only show chords present in the file. |
