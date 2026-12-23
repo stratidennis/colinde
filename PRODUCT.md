@@ -11,7 +11,7 @@ Delegated. Plain HTML, CSS and JavaScript with a small local Node server. A sepa
 One leader chooses the carol for everyone singing together outdoors. Followers open the root URL on their phones. The leader signs in at /leader and selects from a collapsible song list. Use Romanian for all controls.
 
 ## Evidence on Hand
-Nine supplied ChordPro files in songs/ provide the words, chord placements and arrangements. The supplied Colinde 2026 PDF establishes order and demonstrates fitting a song on one phone screen.
+Ten supplied ChordPro files in songs/ provide the words, chord placements and arrangements. The numbered source filenames establish the order. The Colinde 2026 PDF illustrates repeat marks and fitting a song on one phone screen.
 
 ## Product Principles
 - Show the selection immediately and keep the current page steady between changes.

@@ -1,16 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
 const order = [
-  'frumoasa-zi-de-bucurii', 'ingeri-mii-in-ceruri-canta', 'inimi-pline-de-speranta',
-  'colindam-colindam', 'o-noapte-sfanta', 'o-ce-veste-minunata',
-  'veniti-sa-ne-nchinam-lui', 'isus-se-naste-azi', 'sarbatori-fericite-n-isus',
+  'frumoasa-zi-de-bucurii', 'ingeri-mii-in-ceruri-canta', 'inimi-pline',
+  'deschideti-portile-colind', 'o-noapte-sfanta-binecuvantata', 'o-ce-veste-minunata',
+  'veniti-sa-ne-nchinam-lui', 'isus-se-naste-azi', 'printul-pacii', 'sarbatori-fericite-n-isus',
 ];
 const titles = {
-  'ingeri-mii-in-ceruri-canta': 'Îngeri mii din ceruri cântă',
-  'inimi-pline-de-speranta': 'Inimi pline de speranță',
-  'colindam-colindam': 'Colindăm, colindăm',
-  'isus-se-naste-azi': 'Isus se naște azi',
+  'ingeri-mii-in-ceruri-canta': 'Îngeri mii în ceruri cântă',
+  'deschideti-portile-colind': 'Deschideți porțile - colind',
+  'o-noapte-sfanta-binecuvantata': 'O noapte sfântă, binecuvântată',
   'o-ce-veste-minunata': 'O, ce veste minunată',
+  'isus-se-naste-azi': 'Isus se naște azi',
+  'printul-pacii': 'Prințul păcii',
 };
 
 const sharp = 'C C# D D# E F F# G G# A A# B'.split(' ');

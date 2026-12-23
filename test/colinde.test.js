@@ -51,10 +51,20 @@ async function serverFor(t, file) {
 }
 
 test('loads the provided songbook in performance order, including all verses and repeats', () => {
-  assert.deepEqual(songs.slice(0, 9).map(s => s.key), ['Em','C','E','A','A','D#','G','E','E']);
-  assert.equal(songs[1].sections.filter(s => s.type === 'verse').length, 4);
-  assert.equal(songs[3].sections.find(s => s.type === 'bridge').repeat, 2);
+  assert.deepEqual(songs.map(s => s.id), [
+    'frumoasa-zi-de-bucurii', 'ingeri-mii-in-ceruri-canta', 'inimi-pline',
+    'deschideti-portile-colind', 'o-noapte-sfanta-binecuvantata', 'o-ce-veste-minunata',
+    'veniti-sa-ne-nchinam-lui', 'isus-se-naste-azi', 'printul-pacii', 'sarbatori-fericite-n-isus',
+  ]);
+  assert.deepEqual(songs.map(s => s.key), ['Em', 'C', 'E', 'A', 'A', 'E', 'G', 'E', 'A', 'E']);
+  assert.equal(songs[1].sections.filter(s => s.type === 'verse').length, 3);
+  assert.equal(songs[1].sections.find(s => s.type === 'chorus').repeat, 2);
+  assert.deepEqual(songs[3].sections.at(-1).lines, ['Refren ×2', 'Punte ×2']);
   assert.match(songs[4].sections[0].lines[0], /^\[A\]O noapte/);
+  assert.match(songs[5].sections[0].lines[3], /\[G#m\].*\[C#m\]/);
+  assert.equal(songs[8].title, 'Prințul păcii');
+  assert.equal(songs[8].sections.find(s => s.type === 'bridge').repeat, 2);
+  assert.match(songs[9].sections[0].lines[2], /\[C#m\]Isus/);
   assert.ok(songs.every(s => s.title && s.sections.length > 0));
 });
 

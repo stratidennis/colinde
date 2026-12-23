@@ -66,7 +66,7 @@ You need Node.js **22.13 or newer** with npm. Node 24 is a good starting point. 
    npm run build
    ```
 
-The supplied book should pass the tests and build with nine carols. If you want to keep those nine songs unchanged, skip to [local rehearsal](#local-rehearsal).
+The supplied book should pass the tests and build with ten carols. If you want to keep those ten songs unchanged, skip to [local rehearsal](#local-rehearsal).
 
 ## 2. Convert the songbook
 
@@ -141,7 +141,7 @@ node --input-type=module -e "import { loadSongs } from './songs.js'; for (const 
 
 **When replacing the sample book, update its tests too.** The app can run with a single song. The original tests make additional assumptions.
 
-- In [test/colinde.test.js](test/colinde.test.js), replace the first test's nine-song expectations with your approved IDs in order, keys, section counts and a few representative lines or repeats. In the restore test, replace both uses of `songs[4]` with `songs[0]` if there are fewer than five songs.
+- In [test/colinde.test.js](test/colinde.test.js), replace the first test's ten-song expectations with your approved IDs in order, keys, section counts and a few representative lines or repeats. In the restore test, replace both uses of `songs[4]` with `songs[0]` if there are fewer than five songs.
 - The live-change tests in that file and [test/hosted.test.js](test/hosted.test.js) exercise two different songs. For a one-song program, test with a second song in an isolated test copy, or adapt those tests to select, reselect, clear and reselect the only song. Keep the checks for authentication, duplicate selections and reconnects.
 - Run `npm test` and `npm run build` again. The build rejects an empty book or a song with no sections. It cannot catch incorrect words, order or chord placement. Read every song against the original.
 
