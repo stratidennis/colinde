@@ -43,23 +43,19 @@ export function render(song, chords) {
     const { type, repeat, lines } = part;
     const direction = ['intro', 'instrumental'].includes(type);
     if (direction && !chords) continue;
-    const reprise = type === 'ending' && lines[0].startsWith('Bridge ');
-    const cue = direction || reprise || type === 'note';
+    const cue = direction || type === 'note';
     const section = node('section', cue ? 'cue' : type);
     let label = labels[type] || '';
     if (type === 'verse' && song.sections.length > 1) {
       section.append(node('span', 'verse-no', String(++verse)));
     }
     if (type === 'chorus' && choruses > 1) label += ' ' + (++chorus);
-    if (label && !reprise) section.append(node('h2', 'label', label));
+    if (label) section.append(node('h2', 'label', label));
     if (cue) {
-      let note = lines.join(' + ').replace(/\bx1\b/g, '').replace(/\bx(\d)/g, '×$1').trim()
+      const note = lines.join(' + ').replace(/\bx1\b/g, '').replace(/\bx(\d)/g, '×$1').trim()
         .replace('Intrare directa', 'Intrare directă');
-      if (reprise) {
-        note = 'Punte ×' + repeat + (chords ? ' (toți, apoi doar pian)' : '');
-      }
       const previous = parts.lastElementChild;
-      if ((type === 'note' || reprise) && previous?.classList.contains('cue')) {
+      if (type === 'note' && previous?.classList.contains('cue')) {
         previous.lastElementChild.append(' · ', note);
         continue;
       }

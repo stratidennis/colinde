@@ -118,7 +118,7 @@ The app implements a subset of ChordPro. [The parser](songs.js) reads sections i
 | Refer back without printing lyrics | Use `{comment: Punte ×2}` or `{comment: Refren ×2 + Punte ×2}`. These cues are visible to everyone. For counts above two, give the exact instruction in a cue. Any `x_repeat` greater than one produces the same pair of repeat signs on lyrics. |
 | Musician-only direction | Put `{x_type: Intro}` or `{x_type: Instrumental}` immediately before a verse block containing the instruction. It appears only with **Acorduri** on. |
 
-Section IDs such as `V1` and `C1` are annotations. The app does not expand `x_arrangement` or automatically insert a chorus after each verse. Write each cue where it belongs. Use `{comment: ...}` for references. The example book has a special case for an ending beginning with `Bridge ` that adds a piano instruction specific to that arrangement.
+Section IDs such as `V1` and `C1` are annotations. The app does not expand `x_arrangement` or automatically insert a chorus after each verse. Write each cue where it belongs. Use `{comment: ...}` for references.
 
 ### Set the menu order
 

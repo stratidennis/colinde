@@ -58,10 +58,16 @@ test('loads the provided songbook in performance order, including all verses and
   ]);
   assert.deepEqual(songs.map(s => s.key), ['Em', 'C', 'E', 'A', 'A', 'E', 'G', 'E', 'E', 'E']);
   assert.equal(songs[1].sections.filter(s => s.type === 'verse').length, 3);
-  assert.equal(songs[1].sections.find(s => s.type === 'chorus').repeat, 2);
+  const chorus = songs[1].sections.find(s => s.type === 'chorus');
+  assert.equal(chorus.repeat, 2);
+  assert.equal(chorus.lines.length, 2);
+  assert.match(chorus.lines[0], /orie,$/);
+  assert.match(chorus.lines[1], /^\[C\]S-a/);
+  assert.equal(songs[3].title, 'Deschideți portile / Colindăm colindăm');
   assert.deepEqual(songs[3].sections.at(-1).lines, ['Refren ×2', 'Punte ×2']);
   assert.match(songs[4].sections[0].lines[0], /^\[A\]O noapte/);
   assert.match(songs[5].sections[0].lines[3], /\[G#m\].*\[C#m\]/);
+  assert.deepEqual(songs[7].sections.at(-1), { type: 'note', repeat: 1, lines: ['Punte ×2'] });
   assert.equal(songs[8].title, 'Prințul păcii a venit');
   assert.deepEqual(songs[8].sections.map(s => s.type), ['verse', 'prechorus', 'chorus', 'note', 'verse', 'note']);
   assert.equal(songs[8].sections[0].lines[0], '[A]Noaptea nu va dom[E]ni, răul se va sfâ[B]rși');

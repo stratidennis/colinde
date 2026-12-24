@@ -7,7 +7,6 @@ const order = [
 ];
 const titles = {
   'ingeri-mii-in-ceruri-canta': 'Îngeri mii în ceruri cântă',
-  'deschideti-portile-colind': 'Deschideți porțile - colind',
   'o-noapte-sfanta-binecuvantata': 'O noapte sfântă, binecuvântată',
   'o-ce-veste-minunata': 'O, ce veste minunată',
   'isus-se-naste-azi': 'Isus se naște azi',

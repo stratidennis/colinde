@@ -65,8 +65,4 @@ Is[Bm]use mare, [G]din splendoare
 Refren x1
 {end_of_verse}
 
-{x_type: Ending}
-{x_repeat: 2}
-{start_of_verse: E1}
-Bridge  - prima data cu toti, a 2-a oara canta doar la pian
-{end_of_verse}
+{comment: Punte ×2}
