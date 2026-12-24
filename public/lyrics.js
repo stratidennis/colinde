@@ -138,7 +138,14 @@ function fit() {
   }
   const floor = lyrics.classList.contains('with-chords') ? chordFloor : 1;
   setLayout(Math.max(floor, best.size), best.columns);
+  updateEdge();
 }
+
+function updateEdge() {
+  const remaining = reader.scrollHeight - reader.clientHeight - reader.scrollTop;
+  reader.classList.toggle('more', remaining > 1);
+}
+reader.addEventListener('scroll', updateEdge, { passive: true });
 
 new ResizeObserver(fit).observe(reader);
 document.fonts.addEventListener('loadingdone', fit);

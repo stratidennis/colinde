@@ -114,7 +114,7 @@ h1 { font: 620 1.85rem/1.1 var(--serif); }
 }
 [aria-checked=true] .switch { background: var(--pine); }
 [aria-checked=true] .switch::after { transform: translateX(17px); background: #fff; }
-main { min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+main { position: relative; min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
 .center {
   overflow: auto;
   text-align: center;
@@ -210,6 +210,21 @@ dialog::backdrop { background: rgb(0 0 0 / 80%); }
   display: flex;
   flex-direction: column;
 }
+#keep-awake { color: var(--gold); font-size: .9rem; }
+#reader.more {
+  --edge: linear-gradient(black calc(100% - 14px), rgb(0 0 0 / 66%));
+  -webkit-mask-image: var(--edge);
+  mask-image: var(--edge);
+}
+#more {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  right: 0;
+  color: var(--gold);
+  pointer-events: none;
+}
+#reader.more:not([hidden]) + #more { display: block; }
 #lyrics {
   flex: none;
   margin: auto 0;

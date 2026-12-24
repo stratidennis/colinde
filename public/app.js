@@ -18,6 +18,42 @@ async function api(action, data) {
   return response.json();
 }
 
+// Only keep the display awake while a song is visible. The OS can release
+// the lock at any time, so retry on return or on the next tap.
+let wakeLock, requesting = false;
+function releaseScreen() {
+  $('keep-awake').hidden = true;
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+}
+
+async function stayAwake() {
+  if (!current || document.hidden) return releaseScreen();
+  if (!navigator.wakeLock || wakeLock || requesting) return;
+  requesting = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!current || document.hidden || lock.released) {
+      await lock.release();
+      return;
+    }
+    wakeLock = lock;
+    lock.addEventListener('release', () => {
+      if (wakeLock === lock) wakeLock = null;
+    }, { once: true });
+    $('keep-awake').hidden = true;
+  } catch {
+    // Offer a tap only if the page hasn't received a user gesture yet.
+    $('keep-awake').hidden = !current || document.hidden || navigator.userActivation?.hasBeenActive !== false;
+  } finally {
+    requesting = false;
+  }
+}
+document.addEventListener('visibilitychange', stayAwake);
+document.addEventListener('click', stayAwake);
+window.addEventListener('pagehide', releaseScreen);
+window.addEventListener('pageshow', stayAwake);
+
 function connection(online) {
   const status = $('connection');
   status.classList.toggle('offline', !online);
@@ -46,6 +82,7 @@ function showSong(song, force = false) {
   }
   if (song) render(song, chords);
   else $('lyrics').replaceChildren();
+  stayAwake();
 }
 
 function connect() {
@@ -104,6 +141,7 @@ function login(message = '') {
   clearTimeout(watchdog);
   picker.close();
   current = undefined;
+  releaseScreen();
   $('songs').replaceChildren();
   $('lyrics').replaceChildren();
   for (const id of ['menu', 'chords', 'reader', 'key', 'waiting', 'connection']) $(id).hidden = true;

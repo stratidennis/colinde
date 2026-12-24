@@ -6,7 +6,11 @@ import { siteFiles } from '../site.js';
 
 test('browser build contains only public files', () => {
   const files = siteFiles();
-  assert.ok(files.has('index.html') && files.has('leader.html'));
+  for (const page of ['index.html', 'leader.html']) {
+    const html = files.get(page).toString();
+    assert.match(html, /<html lang="ro" translate="no">/);
+    assert.match(html, /<meta name="google" content="notranslate">/);
+  }
   for (const name of files.keys()) {
     assert.match(name, /^(?:fonts\/[\w.-]+\.(?:woff2|txt)|[\w-]+\.(?:html|css|js|webp|svg|png|webmanifest))$/);
     assert.doesNotMatch(name, /server|live-store|songs|\.env/);

@@ -153,7 +153,7 @@ Create a private file named `.env` next to `package.json`. Replace the placehold
 LEADER_PASSWORD="replace-with-a-local-test-password"
 ```
 
-Run `npm start`. Open [the local leader page](http://127.0.0.1:3000/leader) and [the local singer page](http://127.0.0.1:3000/) in separate browser profiles. Sign in, choose a song and try **Acorduri**. Check a narrow phone viewport in both orientations. Lyrics shrink to fit. With chords, long songs can scroll to keep the words legible.
+Run `npm start`. Open [the local leader page](http://127.0.0.1:3000/leader) and [the local singer page](http://127.0.0.1:3000/) in separate browser profiles. Sign in, choose a song and try **Acorduri**. Check a narrow phone viewport in both orientations. Lyrics shrink to fit. With chords, long songs can scroll to keep the words legible. A faint fade and a small arrow in the margin disappear when you reach the end.
 
 Press Ctrl+C to stop. After changing songs or `.env`, restart and reload the pages. If the port is busy, add `PORT=3001` to `.env` and use that port in both URLs. The local server reads files at startup, saves the selected ID in `.current` and forgets the login on restart. It needs no Redis. The loopback URL works only on that computer. Use the hosted address for other phones.
 
@@ -240,6 +240,7 @@ Test your new group **before** sharing the link. For a one-song book, clear the 
 - [ ] Open `/leader` on a second device. Sign in and verify the numbered menu, titles and keys against the songbook. Select a song. Both screens should update without refreshing.
 - [ ] Turn **Acorduri** on for one singer only. Inspect the blue chords, white lyrics and repeat markers. Open a third window after selection and check that it receives the current song.
 - [ ] Choose another song. Selecting the same one again should leave the sheet steady. Disconnect a follower briefly, change songs, then reconnect. The previous sheet stays visible during a drop and the current song should appear on return. A fresh load needs internet.
+- [ ] While a song is visible, the app asks supported browsers to keep the screen awake. Tap the screen if prompted. Clearing the song or leaving the page releases the request. Power-saving settings can prevent it.
 - [ ] Tap the fullscreen icon. If native fullscreen is unavailable on iPhone, use Safari's **Share → Add to Home Screen**, then launch the saved icon. Save the correct page for each role.
 - [ ] From the leader menu, choose **Oprește afișarea** to return everyone to waiting, then **Deconectare** to sign out. Signing out alone leaves the song visible. A leader session lasts 72 hours from sign-in in the same browser on the same domain. Reopening the page does not restart the timer. Each device has its own timer. Signing out or clearing cookies affects only that browser profile.
 
