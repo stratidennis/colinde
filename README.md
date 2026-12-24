@@ -1,6 +1,6 @@
 # Colinde
 
-**One group, one leader password, one shared song.** The leader chooses a carol on a phone. Everyone who has the group's website open sees the same lyrics automatically. Each person can turn chords on or off. The controls are in Romanian.
+**One group, one leader password, one shared song.** The leader chooses a carol on a phone. Everyone who has the group's website open sees the same lyrics automatically. Everyone sees the performance key beside the title when available. Each person can turn the chords above the lyrics on or off. The controls are in Romanian.
 
 | Who | Where to go | What happens |
 | --- | --- | --- |
