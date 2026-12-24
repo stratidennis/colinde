@@ -87,7 +87,19 @@ export function render(song, chords) {
 const chordFloor = 15;
 const precision = 4; // quarter pixels
 function fit() {
-  if (reader.hidden || !reader.clientWidth) return;
+  if (reader.hidden) return;
+  // Trial sizes can add or remove a desktop scrollbar. Keep the available
+  // width constant until the final layout, then allow long sheets to scroll.
+  reader.style.overflow = 'hidden';
+  try {
+    if (reader.clientWidth) fitLyrics();
+  } finally {
+    reader.style.removeProperty('overflow');
+  }
+  updateEdge();
+}
+
+function fitLyrics() {
   const width = reader.clientWidth;
   const height = reader.clientHeight;
   const short = lyrics.children.length === 1 && lyrics.querySelectorAll('.line').length <= 6;
@@ -138,7 +150,6 @@ function fit() {
   }
   const floor = lyrics.classList.contains('with-chords') ? chordFloor : 1;
   setLayout(Math.max(floor, best.size), best.columns);
-  updateEdge();
 }
 
 function updateEdge() {
