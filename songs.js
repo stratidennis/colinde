@@ -11,7 +11,7 @@ const titles = {
   'o-noapte-sfanta-binecuvantata': 'O noapte sfântă, binecuvântată',
   'o-ce-veste-minunata': 'O, ce veste minunată',
   'isus-se-naste-azi': 'Isus se naște azi',
-  'printul-pacii': 'Prințul păcii',
+  'printul-pacii': 'Prințul păcii a venit',
 };
 
 const sharp = 'C C# D D# E F F# G G# A A# B'.split(' ');

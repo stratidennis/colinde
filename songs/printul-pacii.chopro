@@ -1,33 +1,44 @@
-{title: Printul pacii}
-{key: A}
-{x_id: 52acd316-37a7-4966-aa7c-9abd44adee02}
-{x_performance_key: A}
-{x_created: 2026-12-23T15:49:39.478Z}
-{x_updated: 2026-12-23T15:54:28.725Z}
+{title: Printul pacii a venit}
+{key: E}
+{x_id: 2813ebca-90ee-4e4c-84de-31202b3f67a4}
+{x_performance_key: E}
+{x_created: 2026-12-24T09:17:01.222Z}
+{x_updated: 2026-12-24T09:28:05.754Z}
 {x_rev: 3}
 
 {start_of_verse: V1}
-[A]No[E]aptea nu va domni, [B]răul se va sfârși
-[C#m]Peste lume o stea răsare
-[A]Și[E] ce-a fost profețit,[B] totul s-a împlinit
-[C#m]Și de-atunci este sărbătoare
+[A]Noaptea nu va dom[E]ni, răul se va sfâ[B]rși
+Peste lume o[C#m] stea răsare
+[A]Și ce-a fost profe[E]țit, totul s-a împli[B]nit
+Și de-atunci este [C#m]sărbătoare
 {end_of_verse}
 
-{start_of_chorus: V2}
-[A]He[E]y, hey, tu ai auzit? [B]Prințul păcii a venit,
-[C#m]Fiindcă te-a iubit Oooo
-[A]Hey, he[E]y și eu l-am primit, [B]El m[C#m]-a mântuit, o da!
-{end_of_chorus}
+{x_type: PreChorus}
+{start_of_verse: V2}
+[A]Hey, hey, tu ai au[E]zit? Prințul păcii a ve[B]nit,
+Fiindcă te-a iu[C#m]bit Oooo
+[A]Hey, hey și eu l-am pri[E]mit, El m-a mânt[B]uit, o[C#m] da!
+{end_of_verse}
 
 {x_repeat: 2}
-{start_of_bridge: V3}
-[A]S-a născut, C[B]el fără de început,[C#m] Domn Minunat
-[A]S-[E]a născut [B]Pruncul Sfânt, [C#m]ne-a sa[A]lvat
-{end_of_bridge}
+{start_of_chorus: V3}
+[A]S-a năs[E]cut, Cel fără de înce[B]put, Domn Minu[C#m]nat
+[A]S-a năs[E]cut Pruncul [B]Sfânt, ne-a sa[E]lvat.
+{end_of_chorus}
+
+{x_type: Note}
+{start_of_verse: M1}
+Pauză[E] scurtă
+{end_of_verse}
 
 {start_of_verse: V4}
-[A]Pe[E]ste toți va domni [B]Și nu se va sfârși
-[C#m]Că domnia-i nemuritoare
-[A]Cel ce[E] in iesle a venit [B]e Început și Sfârșit
-El ne scap[C#m]ă de la pierzare
+Peste toți va domni Și nu se va sfârși
+Că domnia-i nemuritoare
+Cel ce in iesle a venit e Început și Sfârșit
+El ne scapă de la pierzare.
+{end_of_verse}
+
+{x_type: Note}
+{start_of_verse: M2}
+Pre-refren + Refren ×2
 {end_of_verse}

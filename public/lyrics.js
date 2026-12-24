@@ -1,6 +1,6 @@
 const reader = document.querySelector('#reader');
 const lyrics = document.querySelector('#lyrics');
-const labels = { chorus: 'Refren', bridge: 'Punte', ending: 'Final' };
+const labels = { prechorus: 'Pre-refren', chorus: 'Refren', bridge: 'Punte', ending: 'Final' };
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
