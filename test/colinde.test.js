@@ -63,7 +63,7 @@ test('loads the provided songbook in performance order, including all verses and
   assert.equal(chorus.lines.length, 2);
   assert.match(chorus.lines[0], /orie,$/);
   assert.match(chorus.lines[1], /^\[C\]S-a/);
-  assert.equal(songs[3].title, 'Deschideți portile / Colindăm colindăm');
+  assert.equal(songs[3].title, 'Deschideți portile / Colindăm');
   assert.deepEqual(songs[3].sections.at(-1).lines, ['Refren ×2', 'Punte ×2']);
   assert.match(songs[4].sections[0].lines[0], /^\[A\]O noapte/);
   assert.match(songs[5].sections[0].lines[3], /\[G#m\].*\[C#m\]/);
